@@ -1,0 +1,78 @@
+schema_version: 2
+manifest_role: submitted-input
+profile: standalone
+app_id: io.github.nimiplatform.cal-diy
+public_slug: cal-diy
+carriers:
+  - managed-web
+  - web
+routing_mode: spa
+surface_tone: auto
+access_mode: guest-preview
+locales:
+  en:
+    display_name: Cal.diy
+    summary: Local-first open-source scheduling studio with Event Types, Weekly Availability & Date Overrides, IANA timezone slot calculation, live Booking Page Preview, Bookings Ledger with RFC 5545 .ics export, an on-demand Nimi AI Scheduling Assistant, and cross-app bookings provider.
+  zh:
+    display_name: Cal.diy 日程预约工作室
+    summary: 本地优先的开源日程预约工作室，支持预约类型管理、每周可用时段与日期例外覆盖、IANA 时区实时换算、交互式预约预览页、RFC 5545 .ics 日历邀请导出、按需 Nimi AI 日程助手与跨应用日程数据提供。
+app_access:
+  - runtime.consume
+  - integration.provide
+ai_slots:
+  - slot_id: scheduler
+    capability_contract: text.generate
+    label: AI Scheduling Assistant
+    description: Parses natural-language emails or notes into structured bookings or event types and prepares meeting agendas and focus-block time-protection briefs from your upcoming schedule.
+    required: true
+remote_access:
+  mode: direct
+storage_policy:
+  kind: nimi-mediated-default
+build:
+  output_dir: dist/renderer
+  build_command: pnpm run build
+  test_command: pnpm run test:app
+  targets:
+    desktop-universal:
+      payload_path: dist/renderer
+      runtime_entry: payload/index.html
+      build_command: pnpm run build
+    web:
+      payload_path: dist-web
+      runtime_entry: payload/index.html
+      build_command: pnpm run build:web
+local_development:
+  electron:
+    renderer_origin: http://127.0.0.1:4465
+  web:
+    command: pnpm run dev:web
+    local_port: 4465
+safety_profile:
+  intended_audience: general
+  content_descriptors: []
+  ai:
+    direct_interaction: true
+    interaction_notice: present
+    risk_features: []
+    subject_notice: not-applicable
+    outputs:
+      - modality: text
+        exposure: exportable
+        publication_control: not-applicable
+        in_product_notice: present
+        export_visible_marking: absent
+        machine_readable_marking: absent
+  data_practices:
+    publisher_direct_external_network: false
+    telemetry: []
+    third_party_account: none
+    user_content_sharing: none
+    commercial_features: []
+    sensitive_data_categories: []
+  high_impact_decision_uses: []
+metadata:
+  icon: assets/icon.png
+  author: Cal.com, Inc. and Cal.diy contributors; Nimi adaptation contributors
+  homepage_url: https://github.com/calcom/cal.diy
+  support_url: https://github.com/calcom/cal.diy/issues
