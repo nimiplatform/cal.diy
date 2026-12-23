@@ -1,154 +1,113 @@
-export type LocationType = 'video' | 'in_person' | 'phone';
-
-export type CustomQuestionType = 'text' | 'textarea' | 'select';
-
-export interface CustomQuestion {
-  readonly id: string;
+export interface CalConnectionInfo {
+  readonly serverUrl: string;
+  readonly serverOrigin: string;
   readonly label: string;
-  readonly type: CustomQuestionType;
-  readonly required: boolean;
-  readonly placeholder?: string;
-  readonly options?: readonly string[];
+  readonly hasApiKey: true;
+  readonly updatedAt: string;
+  readonly sessionOnly: boolean;
+  readonly proxyBaseUrl: string;
 }
 
-export interface EventType {
-  readonly id: string;
+export interface CalReconnectHint {
+  readonly serverUrl: string;
+  readonly label: string;
+  readonly reason: 'legacy-plaintext-purged' | 'encryption-unavailable' | 'session-only-reconnect';
+}
+
+export interface CalMeProfile {
+  readonly id: number;
+  readonly username: string | null;
+  readonly email: string;
+  readonly name: string;
+  readonly timeZone: string;
+  readonly defaultScheduleId: number | null;
+}
+
+export interface CalConnectionTestResult {
+  readonly ok: boolean;
+  readonly statusCode: number;
+  readonly serverUrl?: string;
+  readonly serverOrigin?: string;
+  readonly profile?: CalMeProfile;
+  readonly error?: string;
+}
+
+export interface CalDiyHostBridge {
+  readonly getConnection: () => Promise<CalConnectionInfo | null>;
+  readonly getReconnectHint: () => Promise<CalReconnectHint | null>;
+  readonly testConnection: (input: {
+    serverUrl: string;
+    apiKey: string;
+  }) => Promise<CalConnectionTestResult>;
+  readonly saveConnection: (input: {
+    serverUrl: string;
+    apiKey: string;
+    label?: string;
+  }) => Promise<CalConnectionInfo>;
+  readonly disconnect: () => Promise<{ ok: boolean }>;
+}
+
+export interface CalEventType {
+  readonly id: number;
   readonly title: string;
   readonly slug: string;
   readonly description: string;
-  readonly durationMinutes: number;
-  readonly bufferBeforeMinutes: number;
-  readonly bufferAfterMinutes: number;
-  readonly locationType: LocationType;
-  readonly locationDetail: string;
-  readonly active: boolean;
-  readonly customQuestions: readonly CustomQuestion[];
-  readonly createdAt: string;
-  readonly updatedAt: string;
+  readonly lengthInMinutes: number;
+  readonly hidden?: boolean;
+  readonly scheduleId?: number | null;
+  readonly locations?: readonly { readonly type: string; readonly address?: string; readonly link?: string }[];
 }
 
-/** 0 = Sunday, 1 = Monday, ..., 6 = Saturday */
-export type DayOfWeek = 0 | 1 | 2 | 3 | 4 | 5 | 6;
-
-export interface TimeInterval {
-  /** 24-hour HH:MM string (e.g. "09:00") */
-  readonly start: string;
-  /** 24-hour HH:MM string (e.g. "17:00") */
-  readonly end: string;
-}
-
-export interface DayAvailability {
-  readonly enabled: boolean;
-  readonly intervals: readonly TimeInterval[];
-}
-
-export type WeeklyAvailability = Record<DayOfWeek, DayAvailability>;
-
-export interface DateOverride {
-  readonly id: string;
-  /** Calendar date in YYYY-MM-DD format (in schedule timezone) */
-  readonly date: string;
-  readonly unavailable: boolean;
-  readonly intervals: readonly TimeInterval[];
-  readonly label?: string;
-}
-
-export interface AvailabilitySchedule {
-  readonly id: string;
+export interface CalBookingAttendee {
   readonly name: string;
-  /** Valid IANA timezone identifier (e.g. "America/New_York") */
-  readonly timezone: string;
-  readonly isDefault: boolean;
-  readonly weekly: WeeklyAvailability;
-  readonly overrides: readonly DateOverride[];
-}
-
-export type BookingStatus = 'confirmed' | 'cancelled';
-
-export type RecurrenceRule = 'none' | 'weekly' | 'biweekly' | 'monthly';
-
-export interface Booking {
-  readonly id: string;
-  readonly uid: string;
-  readonly eventTypeId: string;
-  readonly eventTypeTitle: string;
-  readonly durationMinutes: number;
-  readonly bufferBeforeMinutes: number;
-  readonly bufferAfterMinutes: number;
-  /** UTC ISO-8601 timestamp */
-  readonly startIso: string;
-  /** UTC ISO-8601 timestamp */
-  readonly endIso: string;
-  /** Attendee/booking IANA timezone */
-  readonly timezone: string;
-  readonly locationType: LocationType;
-  readonly locationDetail: string;
-  readonly attendeeName: string;
-  readonly attendeeEmail: string;
-  readonly attendeeCompany?: string;
-  readonly notes?: string;
-  readonly customAnswers?: Readonly<Record<string, string>>;
-  readonly status: BookingStatus;
-  readonly cancellationReason?: string;
-  readonly recurrence: RecurrenceRule;
-  readonly recurrenceCount?: number;
-  readonly createdAt: string;
-  readonly updatedAt: string;
-}
-
-export interface HostProfile {
-  readonly name: string;
-  readonly username: string;
   readonly email: string;
+  readonly timeZone?: string;
+}
+
+export type CalBookingStatus = 'accepted' | 'pending' | 'cancelled' | 'rejected' | string;
+
+export interface CalBooking {
+  readonly id?: number;
+  readonly uid: string;
   readonly title: string;
-  readonly bio: string;
+  readonly description?: string;
+  readonly status: CalBookingStatus;
+  readonly start: string;
+  readonly end: string;
+  readonly duration?: number;
+  readonly eventTypeId?: number;
+  readonly location?: string;
+  readonly meetingUrl?: string;
+  readonly attendees: readonly CalBookingAttendee[];
+  readonly hosts?: readonly { readonly name: string; readonly email: string; readonly timeZone?: string }[];
+  readonly cancellationReason?: string;
 }
 
-export type ThemePreference = 'system' | 'light' | 'dark';
-
-export interface WorkspacePreferences {
-  readonly timeFormat: '12h' | '24h';
-  readonly viewerTimezone: string;
-  readonly theme: ThemePreference;
+export interface CalScheduleAvailability {
+  readonly days: readonly string[];
+  readonly startTime: string;
+  readonly endTime: string;
 }
 
-export interface CalWorkspace {
-  readonly version: 1;
-  readonly host: HostProfile;
-  readonly activeScheduleId: string;
-  readonly eventTypes: readonly EventType[];
-  readonly schedules: readonly AvailabilitySchedule[];
-  readonly bookings: readonly Booking[];
-  readonly preferences: WorkspacePreferences;
+export interface CalScheduleOverride {
+  readonly date: string;
+  readonly startTime: string;
+  readonly endTime: string;
 }
 
-export type CalNavSection = 'event-types' | 'bookings' | 'availability' | 'preview';
+export interface CalSchedule {
+  readonly id: number;
+  readonly name: string;
+  readonly timeZone: string;
+  readonly isDefault: boolean;
+  readonly availability: readonly CalScheduleAvailability[];
+  readonly overrides: readonly CalScheduleOverride[];
+}
 
-export const LOCATION_META: Readonly<
-  Record<LocationType, { readonly label: string; readonly defaultDetail: string }>
-> = {
-  video: {
-    label: 'Video Link',
-    defaultDetail: 'https://cal.diy/video/room',
-  },
-  in_person: {
-    label: 'In Person',
-    defaultDetail: 'Studio Conference Room A',
-  },
-  phone: {
-    label: 'Phone Call',
-    defaultDetail: 'Host will dial attendee number',
-  },
-};
-
-export const DAY_ORDER: readonly DayOfWeek[] = [1, 2, 3, 4, 5, 6, 0];
-
-export const DAY_LABELS: Readonly<Record<DayOfWeek, { readonly full: string; readonly short: string }>> = {
-  0: { full: 'Sunday', short: 'Sun' },
-  1: { full: 'Monday', short: 'Mon' },
-  2: { full: 'Tuesday', short: 'Tue' },
-  3: { full: 'Wednesday', short: 'Wed' },
-  4: { full: 'Thursday', short: 'Thu' },
-  5: { full: 'Friday', short: 'Fri' },
-  6: { full: 'Saturday', short: 'Sat' },
-};
+export interface CalLiveSnapshot {
+  readonly fetchedAt: string;
+  readonly me: CalMeProfile;
+  readonly eventTypes: readonly CalEventType[];
+  readonly bookings: readonly CalBooking[];
+  readonly schedules: readonly CalSchedule[];
+}

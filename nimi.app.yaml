@@ -2,52 +2,51 @@ schema_version: 2
 manifest_role: submitted-input
 profile: standalone
 app_id: io.github.nimiplatform.cal-diy
-public_slug: cal-diy
 carriers:
-  - managed-web
-  - web
-routing_mode: spa
+  - native
 surface_tone: auto
 access_mode: guest-preview
 locales:
   en:
     display_name: Cal.diy
-    summary: Local-first open-source scheduling studio with Event Types, Weekly Availability & Date Overrides, IANA timezone slot calculation, live Booking Page Preview, Bookings Ledger with RFC 5545 .ics export, an on-demand Nimi AI Scheduling Assistant, and cross-app bookings provider.
+    summary: Native Cal.com and self-hosted Cal.diy API v2 Companion with Electron safeStorage API key protection, live event types, bookings, availability schedules, explicit-confirmation booking mutations, RFC 5545 .ics export, and an on-demand AI Scheduling Assistant.
   zh:
-    display_name: Cal.diy 日程预约工作室
-    summary: 本地优先的开源日程预约工作室，支持预约类型管理、每周可用时段与日期例外覆盖、IANA 时区实时换算、交互式预约预览页、RFC 5545 .ics 日历邀请导出、按需 Nimi AI 日程助手与跨应用日程数据提供。
+    display_name: Cal.diy 日程预约伴侣
+    summary: 原生桌面版 Cal.com 与自托管 Cal.diy API v2 伴侣，采用 Electron safeStorage 保护 API 密钥，支持真实预约类型、实时预约管理、可用时段查询、显式确认的改期/取消/确认操作、RFC 5545 .ics 导出及按需 AI 日程助手。
 app_access:
   - runtime.consume
-  - integration.provide
 ai_slots:
   - slot_id: scheduler
     capability_contract: text.generate
     label: AI Scheduling Assistant
-    description: Parses natural-language emails or notes into structured bookings or event types and prepares meeting agendas and focus-block time-protection briefs from your upcoming schedule.
+    description: Advisory assistant that summarizes live Cal.diy bookings, drafts agendas and reschedule messages, and flags conflicts without modifying bookings.
     required: true
-remote_access:
-  mode: direct
 storage_policy:
-  kind: nimi-mediated-default
-build:
-  output_dir: dist/renderer
-  build_command: pnpm run build
-  test_command: pnpm run test:app
-  targets:
-    desktop-universal:
-      payload_path: dist/renderer
-      runtime_entry: payload/index.html
-      build_command: pnpm run build
-    web:
-      payload_path: dist-web
-      runtime_entry: payload/index.html
-      build_command: pnpm run build:web
+  kind: app-owned-os-storage
+  os_storage_disclosure:
+    - path_pattern: Electron userData within the Nimi host profile (cal-diy-companion/connection.json)
+      purpose: Stores your configured Cal.com or self-hosted Cal.diy API v2 server URL, label, and Electron safeStorage-encrypted API key (atomic 0600 writes, never plaintext; falls back to session-only memory when OS encryption is unavailable)
+      expected_size_band: Under 64 KiB
+    - path_pattern: Electron userData within the Nimi host profile (cal-diy-companion/proxy-allowlist.json)
+      purpose: Machine-local allowlist restricting the main-process Cal.diy API v2 proxy strictly to your configured server origin
+      expected_size_band: Under 64 KiB
 local_development:
   electron:
     renderer_origin: http://127.0.0.1:4465
-  web:
-    command: pnpm run dev:web
-    local_port: 4465
+    host_source_directory: src-electron
+build:
+  output_dir: dist/renderer
+  build_command: pnpm run build:electron:production
+  test_command: pnpm run test:app
+  targets:
+    windows-x86_64:
+      payload_path: dist-electron-package/cal-diy-nimi-shell-win32-x64
+      runtime_entry: payload/cal-diy-nimi-shell.exe
+      build_command: pnpm run build:electron:production
+    macos-aarch64:
+      payload_path: dist-electron-package/cal-diy-nimi-shell-darwin-arm64
+      runtime_entry: payload/cal-diy-nimi-shell.app/Contents/MacOS/cal-diy-nimi-shell
+      build_command: pnpm run build:electron:production
 safety_profile:
   intended_audience: general
   content_descriptors: []
@@ -64,9 +63,9 @@ safety_profile:
         export_visible_marking: absent
         machine_readable_marking: absent
   data_practices:
-    publisher_direct_external_network: false
+    publisher_direct_external_network: true
     telemetry: []
-    third_party_account: none
+    third_party_account: required
     user_content_sharing: none
     commercial_features: []
     sensitive_data_categories: []
@@ -74,5 +73,5 @@ safety_profile:
 metadata:
   icon: assets/icon.png
   author: Cal.com, Inc. and Cal.diy contributors; Nimi adaptation contributors
-  homepage_url: https://github.com/calcom/cal.diy
-  support_url: https://github.com/calcom/cal.diy/issues
+  homepage_url: https://github.com/nimiplatform/cal.diy
+  support_url: https://github.com/nimiplatform/cal.diy/issues
