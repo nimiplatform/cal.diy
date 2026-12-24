@@ -1,3 +1,9 @@
+> **Independent Nimi adaptation** of [calcom/cal.diy](https://github.com/calcom/cal.diy)
+>
+> Nimi maintains this unofficial fork. No upstream endorsement is implied. [Report issues with this version to Nimi](https://github.com/nimiplatform/nimi/issues).
+>
+> Upstream maintainers are welcome to take over the integration. We honor requests to remove it even when the license allows continued use. [Adaptation policy](https://github.com/nimiplatform/nimi/blob/main/OPEN_SOURCE_ADAPTATIONS.md) · [ecosystem@nimi.ai](mailto:ecosystem@nimi.ai)
+
 # Cal.diy — Nimi Local-First Scheduling Studio
 
 Local-first Nimi App (`managed-web` + `web`) adaptation of **[Cal.diy](https://github.com/calcom/cal.diy)** (MIT-licensed community edition of Cal.com, upstream baseline commit `ae027bb`).

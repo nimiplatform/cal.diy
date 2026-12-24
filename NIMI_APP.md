@@ -28,4 +28,4 @@ Connect directly to your real **Cal.com** (`https://api.cal.com`) or self-hosted
 ## Limits and help
 
 - Destructive deletions (`DELETE /v2/event-types/*`, `DELETE /v2/schedules/*`) are blocked by the companion proxy by default; perform permanent configuration deletion in your Cal.com / Cal.diy web admin UI.
-- Adapted under the MIT License from [Cal.diy / Cal.com](https://github.com/calcom/cal.diy). Report Nimi companion issues at [nimiplatform/cal.diy](https://github.com/nimiplatform/cal.diy/issues).
+- Adapted under the MIT License from [Cal.diy / Cal.com](https://github.com/calcom/cal.diy). Report Nimi companion issues on the [Nimi issue tracker](https://github.com/nimiplatform/nimi/issues).
